@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin Login - Cozy Spoon</title>
+    <link rel="stylesheet" href="/admin/css/admin.css" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <div class="card">
+        <h1>Admin Login</h1>
+        <form id="loginForm">
+          <label
+            >Username
+            <input type="text" id="username" required autocomplete="username" />
+          </label>
+          <label
+            >Password
+            <input
+              type="password"
+              id="password"
+              required
+              autocomplete="current-password"
+            />
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn">Sign in</button>
+          </div>
+          <p class="help">
+            Use <strong>admin</strong> / <strong>admin123</strong>
+          </p>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const u = document.getElementById("username").value.trim();
+          const p = document.getElementById("password").value;
+          if (u === "admin" && p === "admin123") {
+            localStorage.setItem("admin_auth", "1");
+            // keep a short-lived timestamp for session
+            localStorage.setItem("admin_auth_ts", Date.now());
+            window.location.href = "/admin/dashboard.html";
+          } else {
+            alert("Invalid credentials");
+          }
+        });
+    </script>
+  </body>
+</html>

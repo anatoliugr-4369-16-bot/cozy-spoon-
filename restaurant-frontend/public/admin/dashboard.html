@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin Dashboard - Cozy Spoon</title>
+    <link rel="stylesheet" href="/admin/css/admin.css" />
+  </head>
+  <body>
+    <header class="admin-header">
+      <div class="container">
+        <h1>Cozy Spoon — Admin</h1>
+        <div class="header-actions">
+          <button id="logoutBtn" class="btn ghost">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-grid">
+      <nav class="admin-nav">
+        <button class="tab active" data-tab="menu">Menu Management</button>
+        <button class="tab" data-tab="orders">Order Management</button>
+        <button class="tab" data-tab="reviews">Reviews Management</button>
+        <button class="tab" data-tab="messages">Get In Touch</button>
+      </nav>
+
+      <section id="menu" class="panel active">
+        <h2>Menu Management</h2>
+        <form id="menuForm" class="form-row">
+          <input id="m_name" placeholder="Name" required />
+          <input id="m_price" placeholder="Price (eg. 250 ETB)" required />
+          <select id="m_category">
+            <option>Ethiopian</option>
+            <option>International</option>
+            <option>Drinks</option>
+            <option>Fasting</option>
+          </select>
+          <input id="m_image" placeholder="Image URL (optional)" />
+          <input id="m_desc" placeholder="Short description" />
+          <button type="submit" class="btn">Add Item</button>
+        </form>
+
+        <div id="menuList" class="list"></div>
+      </section>
+
+      <section id="orders" class="panel">
+        <h2>Order Management</h2>
+        <div id="ordersList" class="list"></div>
+      </section>
+
+      <section id="reviews" class="panel">
+        <h2>Reviews Management</h2>
+        <div id="reviewsList" class="list"></div>
+      </section>
+
+      <section id="messages" class="panel">
+        <h2>Get In Touch Messages</h2>
+        <div id="messagesList" class="list"></div>
+      </section>
+    </main>
+
+    <script src="/admin/js/admin.js"></script>
+  </body>
+</html>

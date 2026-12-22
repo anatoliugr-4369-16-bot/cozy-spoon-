@@ -1,0 +1,288 @@
+:root {
+  --bg: #0b0b0b;
+  --card: #111;
+  --muted: #9aa0a6;
+  --accent: #d79b3a;
+  --accent-fore: #111;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    Segoe UI,
+    Roboto,
+    "Helvetica Neue",
+    Arial;
+  background: var(--bg);
+  color: #fff;
+}
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.admin-header {
+  background: rgba(0, 0, 0, 0.5);
+  border-bottom: 1px solid #1a1a1a;
+}
+.admin-header .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn {
+  background: var(--accent);
+  color: var(--accent-fore);
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn.ghost {
+  background: transparent;
+  border: 1px solid #2b2b2b;
+  color: #fff;
+}
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card {
+  background: linear-gradient(180deg, #131313 0%, #0f0f0f 100%);
+  padding: 28px;
+  border-radius: 10px;
+  min-width: 320px;
+  border: 1px solid #1f1f1f;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+.card h1 {
+  text-align: center;
+  margin: 0 0 16px;
+}
+.card form label {
+  display: block;
+  margin-bottom: 8px;
+}
+.card input {
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  border-radius: 6px;
+  border: 1px solid #222;
+  background: transparent;
+  color: #fff;
+}
+.card .actions {
+  text-align: center;
+  margin-top: 12px;
+}
+.small {
+  font-size: 13px;
+  color: var(--muted);
+}
+/* Select/status styling */
+select {
+  background: transparent;
+  border: 1px solid #222;
+  color: #fff;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.sel-status {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  color: #fff;
+  font-weight: 600;
+}
+.sel-pending {
+  background: #444;
+}
+.sel-preparing {
+  background: #b45f00;
+}
+.sel-ready {
+  background: #2a9d8f;
+}
+.sel-delivered {
+  background: #2b8a2b;
+}
+.status-badge {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.status-pending {
+  background: #444;
+}
+.status-preparing {
+  background: #b45f00;
+}
+.status-ready {
+  background: #2a9d8f;
+}
+.status-delivered {
+  background: #2b8a2b;
+}
+
+/* Messages */
+.message-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+.message-body {
+  white-space: pre-wrap;
+}
+.card .help {
+  text-align: center;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.admin-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+  padding-top: 24px;
+}
+.admin-nav {
+  background: var(--card);
+  padding: 12px;
+  border-radius: 8px;
+}
+.admin-nav .tab {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.admin-nav .tab.active {
+  background: rgba(215, 155, 58, 0.12);
+  border-left: 3px solid var(--accent);
+}
+.panel {
+  display: none;
+  background: linear-gradient(180deg, #121212 0%, #0f0f0f 100%);
+  padding: 18px;
+  border-radius: 10px;
+  min-height: 200px;
+  border: 1px solid #1f1f1f;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.panel.active {
+  display: block;
+}
+.panel h2 {
+  margin-top: 0;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr) 140px;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.form-row input,
+.form-row select,
+.form-row input {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #222;
+  background: transparent;
+  color: #fff;
+}
+.form-row select {
+  /* dropdown background set to black for high contrast */
+  background: #000;
+  border: 1px solid #333;
+  color: #fff;
+}
+
+select:focus,
+.form-row select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35);
+  border-color: #444;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #1a1a1a;
+  background: linear-gradient(180deg, #101010 0%, #0b0b0b 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.item .meta {
+  flex: 1;
+}
+.item .actions {
+  display: flex;
+  gap: 8px;
+}
+.small {
+  font-size: 13px;
+  color: var(--muted);
+}
+/* Make order panel selects black */
+#ordersList select,
+#orders select {
+  background: #000 !important;
+  border: 1px solid #333 !important;
+  color: #fff !important;
+}
+
+/* Confirmation modal styles (used by admin.js showConfirm) */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+.confirm-box {
+  background: linear-gradient(180deg, #0f0f0f, #141414);
+  padding: 18px;
+  border-radius: 8px;
+  border: 1px solid #222;
+  max-width: 420px;
+  width: 90%;
+  color: #fff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+}
+.confirm-box p {
+  margin: 0 0 12px;
+}
+.confirm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+@media (max-width: 900px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
