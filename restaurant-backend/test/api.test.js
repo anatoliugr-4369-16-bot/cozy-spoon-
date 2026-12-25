@@ -123,7 +123,9 @@ test("order totals are calculated by the server", async () => {
     items: [{ menuItem: ITEM_ID, quantity: 2, price: 1 }] };
   const { status, data } = await call("POST", "/api/orders", { body: order });
   assert.equal(status, 201);
-  assert.equal(data.totalAmount, 500);
+  assert.equal(data.totalAmount, 530); // 2 x 250 + delivery fee
+  const pickup = await call("POST", "/api/orders", { body: { ...order, address: "Pickup" } });
+  assert.equal(pickup.data.totalAmount, 500);
 });
 
 test("public routes validate input", async () => {

@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const MenuItem = require('../models/MenuItem');
 
+const DELIVERY_FEE = 30; // ETB, keep in step with app/order/page.tsx
+
 exports.createOrder = async (req, res, body) => {
   try {
     const customerName = text(body.customerName, 100);
@@ -47,7 +49,10 @@ exports.createOrder = async (req, res, body) => {
       quantity: i.quantity,
       price: prices.get(i.menuItem),
     }));
-    const totalAmount = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    // The order page sends "Pickup" (plus optional notes) as the address for pickups
+    const isPickup = address === 'Pickup' || address.startsWith('Pickup (Notes:');
+    const subtotal = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    const totalAmount = subtotal + (isPickup ? 0 : DELIVERY_FEE);
 
     const order = await Order.create({
       customerName,

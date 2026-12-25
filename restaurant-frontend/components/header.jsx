@@ -111,12 +111,6 @@ export function Header() {
             Order Online
           </Link>
           <Link
-            href="/login"
-            className="text-white text-sm border border-white/20 px-4 py-2 rounded hover:border-primary hover:text-primary transition-all"
-          >
-            Admin
-          </Link>
-          <Link
             href="/order"
             className="relative text-white hidden md:inline-flex mr-2"
           >
@@ -182,13 +176,6 @@ export function Header() {
             onClick={() => setIsMenuOpen(false)}
           >
             Order Online
-          </Link>
-          <Link
-            href="/login"
-            className="text-white text-lg border border-white/20 px-6 py-2 rounded hover:border-primary hover:text-primary transition-all"
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Admin
           </Link>
           <div className="text-white">
             <Link
