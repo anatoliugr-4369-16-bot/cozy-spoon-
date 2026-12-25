@@ -1,3 +1,4 @@
+const { send, fail, text } = require('../utils/http');
 const MenuItem = require('../models/MenuItem');
 
 exports.getAllMenuItems = async (req, res) => {
@@ -8,11 +9,7 @@ exports.getAllMenuItems = async (req, res) => {
     res.end(JSON.stringify(items));
     
   } catch (err) {
-    console.error('Get menu items error:', err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ 
-      error: err.message 
-    }));
+    fail(res, 'Get menu items error:', err);
   }
 };
 
@@ -24,81 +21,71 @@ exports.getAllMenuItemsAdmin = async (req, res) => {
     res.end(JSON.stringify(items));
     
   } catch (err) {
-    console.error('Get admin menu items error:', err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ 
-      error: err.message 
-    }));
+    fail(res, 'Get admin menu items error:', err);
   }
 };
 
+// Copies only known fields from the request; returns null if any is invalid
+function pickMenuFields(body) {
+  const data = {};
+  for (const [key, max] of [['name', 100], ['description', 500]]) {
+    if (body[key] !== undefined) {
+      data[key] = text(body[key], max);
+      if (!data[key]) return null;
+    }
+  }
+  if (body.price !== undefined) {
+    const price = parseFloat(body.price);
+    if (!Number.isFinite(price) || price < 0 || price > 1000000) return null;
+    data.price = price;
+  }
+  if (body.category !== undefined) {
+    if (typeof body.category !== 'string') return null;
+    data.category = body.category || 'Other';
+  }
+  if (body.image !== undefined) {
+    if (typeof body.image !== 'string' || body.image.length > 500) return null;
+    // Site paths and http(s) links only (no javascript: or data: URLs)
+    if (body.image && !/^(https?:\/\/|\/(?!\/))/i.test(body.image)) return null;
+    data.image = body.image;
+  }
+  if (body.available !== undefined) {
+    if (typeof body.available !== 'boolean') return null;
+    data.available = body.available;
+  }
+  return data;
+}
+
 exports.createMenuItem = async (req, res, body) => {
   try {
-    const { name, description, price, category, image, available } = body;
-    
-    // Validate required fields
-    if (!name || !description || !price) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ 
-        error: "Name, description, and price are required" 
-      }));
+    const data = pickMenuFields(body);
+    if (!data || !data.name || !data.description || data.price === undefined) {
+      return send(res, 400, { error: 'A valid name, description and price are required' });
     }
-    
-    const item = await MenuItem.create({
-      name,
-      description,
-      price: parseFloat(price),
-      category: category || 'Other',
-      image: image || '',
-      available: available !== undefined ? available : true
-    });
-    
-    res.writeHead(201, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(item));
-    
+
+    const item = await MenuItem.create(data);
+    send(res, 201, item);
   } catch (err) {
-    console.error('Create menu item error:', err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ 
-      error: err.message 
-    }));
+    fail(res, 'Create menu item error:', err);
   }
 };
 
 exports.updateMenuItem = async (req, res, id, body) => {
   try {
-    if (!id) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ 
-        message: "Item ID is required" 
-      }));
+    const data = pickMenuFields(body);
+    if (!id || !data || Object.keys(data).length === 0) {
+      return send(res, 400, { message: 'Nothing valid to update' });
     }
-    
+
     const item = await MenuItem.findByIdAndUpdate(
-      id, 
-      body, 
-      { 
-        new: true,
-        runValidators: true 
-      }
+      id,
+      { $set: data },
+      { new: true, runValidators: true },
     );
-    
-    if (!item) {
-      res.writeHead(404, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ 
-        message: "Menu item not found" 
-      }));
-    }
-    
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(item));
-    
+    if (!item) return send(res, 404, { message: 'Menu item not found' });
+    send(res, 200, item);
   } catch (err) {
-    console.error('Update menu item error:', err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ 
-      error: err.message 
-    }));
+    fail(res, 'Update menu item error:', err);
   }
 };
 
@@ -126,10 +113,6 @@ exports.deleteMenuItem = async (req, res, id) => {
     }));
     
   } catch (err) {
-    console.error('Delete menu item error:', err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ 
-      error: err.message 
-    }));
+    fail(res, 'Delete menu item error:', err);
   }
 };

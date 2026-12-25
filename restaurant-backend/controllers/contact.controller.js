@@ -1,36 +1,21 @@
+const { send, fail, text } = require('../utils/http');
 const Contact = require('../models/Contact');
 
 exports.createContact = async (req, res, body) => {
   try {
-    const { name, email, phone, message } = body;
-    
-    // Validate required fields
-    if (!name || !email || !message) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ 
-        error: "Name, email, and message are required" 
-      }));
+    const name = text(body.name, 100);
+    const email = text(body.email, 254);
+    const message = text(body.message, 2000);
+    const phone = body.phone ? text(body.phone, 30) : '';
+
+    if (!name || !email || !message || phone === null || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return send(res, 400, { error: 'A name, valid email and message are required' });
     }
-    
-    const contact = await Contact.create({
-      name,
-      email,
-      phone: phone || '',
-      message
-    });
-    
-    res.writeHead(201, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ 
-      message: "Message received successfully", 
-      contact 
-    }));
-    
+
+    const contact = await Contact.create({ name, email, phone, message });
+    send(res, 201, { message: 'Message received successfully', contact });
   } catch (err) {
-    console.error('Create contact error:', err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ 
-      error: err.message 
-    }));
+    fail(res, 'Create contact error:', err);
   }
 };
 
@@ -42,10 +27,6 @@ exports.getAllContacts = async (req, res) => {
     res.end(JSON.stringify(contacts));
     
   } catch (err) {
-    console.error('Get contacts error:', err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ 
-      error: err.message 
-    }));
+    fail(res, 'Get contacts error:', err);
   }
 };

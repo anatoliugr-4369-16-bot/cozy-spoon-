@@ -1,43 +1,65 @@
+const { send, fail, text } = require('../utils/http');
+const mongoose = require('mongoose');
 const Order = require('../models/Order');
+const MenuItem = require('../models/MenuItem');
 
 exports.createOrder = async (req, res, body) => {
   try {
-    const { customerName, phone, address, items, totalAmount } = body;
-    
-    // Validate required fields
-    if (!customerName || !phone || !address || !items || !totalAmount) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ 
-        error: "All fields are required: customerName, phone, address, items, totalAmount" 
-      }));
+    const customerName = text(body.customerName, 100);
+    const phone = text(body.phone, 30);
+    const address = text(body.address, 300);
+    const { items } = body;
+
+    if (!customerName || !phone || !address) {
+      return send(res, 400, { error: 'customerName, phone and address are required' });
     }
-    
-    // Validate items array
-    if (!Array.isArray(items) || items.length === 0) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ 
-        error: "Items must be a non-empty array" 
-      }));
+
+    const validItems =
+      Array.isArray(items) &&
+      items.length > 0 &&
+      items.length <= 50 &&
+      items.every(
+        (i) =>
+          i &&
+          typeof i.menuItem === 'string' &&
+          mongoose.isValidObjectId(i.menuItem) &&
+          Number.isInteger(i.quantity) &&
+          i.quantity >= 1 &&
+          i.quantity <= 100,
+      );
+    if (!validItems) {
+      return send(res, 400, { error: 'Items must list menu items with a quantity from 1 to 100' });
     }
-    
+
+    // Prices and total come from the database, never from the browser
+    const menu = await MenuItem.find({
+      _id: { $in: items.map((i) => i.menuItem) },
+      available: true,
+    }).select('price');
+    const prices = new Map(menu.map((m) => [String(m._id), m.price]));
+
+    if (!items.every((i) => prices.has(i.menuItem))) {
+      return send(res, 400, { error: 'An item in your order is not available' });
+    }
+
+    const orderItems = items.map((i) => ({
+      menuItem: i.menuItem,
+      quantity: i.quantity,
+      price: prices.get(i.menuItem),
+    }));
+    const totalAmount = orderItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+
     const order = await Order.create({
       customerName,
       phone,
       address,
-      items,
-      totalAmount: parseFloat(totalAmount),
-      status: 'pending'
+      items: orderItems,
+      totalAmount,
+      status: 'pending',
     });
-    
-    res.writeHead(201, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(order));
-    
+    send(res, 201, order);
   } catch (err) {
-    console.error('Create order error:', err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ 
-      error: err.message 
-    }));
+    fail(res, 'Create order error:', err);
   }
 };
 
@@ -51,11 +73,7 @@ exports.getAllOrders = async (req, res) => {
     res.end(JSON.stringify(orders));
     
   } catch (err) {
-    console.error('Get orders error:', err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ 
-      error: err.message 
-    }));
+    fail(res, 'Get orders error:', err);
   }
 };
 
@@ -102,10 +120,6 @@ exports.updateOrderStatus = async (req, res, id, body) => {
     res.end(JSON.stringify(order));
     
   } catch (err) {
-    console.error('Update order status error:', err);
-    res.writeHead(500, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ 
-      error: err.message 
-    }));
+    fail(res, 'Update order status error:', err);
   }
 };
