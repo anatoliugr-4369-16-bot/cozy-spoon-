@@ -61,8 +61,7 @@ async function seed() {
   if (existingAdmin) {
     console.log("ℹ️  Admin user 'admin' already exists");
   } else {
-    await Admin.create({ username: "admin", password: "admin123" });
-    console.log("✅ Admin user created (username: admin, password: admin123)");
+    console.log("ℹ️  No admin yet. Run: node models/createadmin.js");
   }
 
   await mongoose.disconnect();

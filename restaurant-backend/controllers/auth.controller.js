@@ -6,7 +6,15 @@ exports.login = async (req, res, body) => {
     const { username, password } = body;
     
     // Validate input
-    if (!username || !password) {
+    // Strings only: blocks query injection such as {"username": {"$ne": null}}
+    if (
+      typeof username !== 'string' ||
+      typeof password !== 'string' ||
+      !username ||
+      !password ||
+      username.length > 64 ||
+      password.length > 128
+    ) {
       res.writeHead(400, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ 
         message: "Username and password are required" 
@@ -35,12 +43,12 @@ exports.login = async (req, res, body) => {
     const token = signToken({ 
       id: admin._id.toString(), 
       username: admin.username,
-      isAdmin: true 
+      isAdmin: true,
+      v: admin.tokenVersion || 0
     });
 
     res.writeHead(200, { 
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
+      'Content-Type': 'application/json'
     });
     res.end(JSON.stringify({ 
       success: true,
@@ -56,8 +64,20 @@ exports.login = async (req, res, body) => {
     console.error('Login error:', err);
     res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ 
-      message: "Server error",
-      error: err.message 
+      message: "Server error"
     }));
+  }
+};
+
+// Ends every active session for this admin
+exports.logout = async (req, res) => {
+  try {
+    await Admin.updateOne({ _id: req.user.id }, { $inc: { tokenVersion: 1 } });
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: true }));
+  } catch (err) {
+    console.error('Logout error:', err);
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ message: 'Server error' }));
   }
 };

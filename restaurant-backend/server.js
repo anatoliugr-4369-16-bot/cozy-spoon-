@@ -1,7 +1,9 @@
 const dns = require("dns");
-// Only override DNS if explicitly requested for SRV Atlas URIs
-// dns.setServers(["8.8.8.8", "8.8.4.4"]);
 require("dotenv").config();
+// Optional DNS override for Atlas SRV URIs, e.g. DNS_SERVERS=8.8.8.8,8.8.4.4
+if (process.env.DNS_SERVERS) {
+  dns.setServers(process.env.DNS_SERVERS.split(","));
+}
 const http = require("http");
 const url = require("url");
 
@@ -9,8 +11,8 @@ const url = require("url");
 const connectDB = require("./db");
 connectDB();
 
-// Import JWT utilities
-const { verifyToken } = require("./utils/jwt");
+// Import auth middleware
+const { authenticate } = require("./middleware/auth.middleware");
 
 // Import controllers
 const menuController = require("./controllers/menu.controller");
@@ -39,11 +41,20 @@ function parseBody(req, callback) {
   });
 }
 
-// Helper to extract Bearer token
-function getToken(req) {
-  const auth = req.headers["authorization"] || req.headers["Authorization"];
-  if (auth && auth.startsWith("Bearer ")) {
-    return auth.slice(7);
+// Sends 401/403 and returns null unless the request comes from a live admin session
+async function requireAdmin(req, res) {
+  try {
+    const { user, status, error } = await authenticate(req);
+    if (user) {
+      req.user = user;
+      return user;
+    }
+    res.writeHead(status, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error }));
+  } catch (err) {
+    console.error("Auth error:", err);
+    res.writeHead(500, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "Server error" }));
   }
   return null;
 }
@@ -71,7 +82,7 @@ function isProtected(path, method) {
   return true;
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const parsedUrl = url.parse(req.url, true);
   const method = req.method;
   const path = parsedUrl.pathname;
@@ -108,34 +119,26 @@ const server = http.createServer((req, res) => {
     path.endsWith("/") && path.length > 1 ? path.slice(0, -1) : path;
   if (normalizedPath === "/api/menu/admin" && method === "GET") {
     // This route requires admin authentication
-    const token = getToken(req);
-    const user = token ? verifyToken(token) : null;
-
-    if (!user || !user.isAdmin) {
-      res.writeHead(401, { "Content-Type": "application/json" });
-      return res.end(
-        JSON.stringify({ error: "Unauthorized - Admin access required" }),
-      );
-    }
+    const user = await requireAdmin(req, res);
+    if (!user) return;
 
     console.log("✅ Admin menu route hit:", path, method);
-    req.user = user;
     return menuController.getAllMenuItemsAdmin(req, res);
   }
 
   // 4. Protection Logic for other routes
   if (isProtected(path, method)) {
-    const token = getToken(req);
-    const user = token ? verifyToken(token) : null;
+    const user = await requireAdmin(req, res);
+    if (!user) return;
+  }
 
-    if (!user || !user.isAdmin) {
-      res.writeHead(401, { "Content-Type": "application/json" });
-      return res.end(
-        JSON.stringify({ error: "Unauthorized - Admin access required" }),
-      );
-    }
-    // Attach user to request for controllers
-    req.user = user;
+  if (path === "/api/auth/me" && method === "GET") {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify({ user: req.user }));
+  }
+
+  if (path === "/api/auth/logout" && method === "POST") {
+    return authController.logout(req, res);
   }
 
   // Check PUT and DELETE before the general /api/menu route to avoid conflicts
