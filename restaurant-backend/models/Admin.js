@@ -15,6 +15,11 @@ const adminSchema = new mongoose.Schema(
       required: true,
       minlength: 6,
     },
+    // Bumped on logout or password change to revoke issued tokens
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true }
 );
