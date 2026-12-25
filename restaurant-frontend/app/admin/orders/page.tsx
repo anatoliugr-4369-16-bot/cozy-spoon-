@@ -61,6 +61,10 @@ const STATUS_OPTIONS = [
   { value: "cancelled", label: "Cancelled", color: "bg-red-900/30 text-red-400" },
 ];
 
+// Pickup orders are saved with "Pickup" (plus optional notes) as the address
+const getOrderType = (address: string) =>
+  address === "Pickup" || address.startsWith("Pickup (Notes:") ? "Pickup" : "Delivery";
+
 export default function OrdersPage() {
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -262,6 +266,7 @@ export default function OrdersPage() {
                       <TableHead className="text-white">Order ID</TableHead>
                       <TableHead className="text-white">Customer</TableHead>
                       <TableHead className="text-white">Phone</TableHead>
+                      <TableHead className="text-white">Type</TableHead>
                       <TableHead className="text-white">Items</TableHead>
                       <TableHead className="text-white">Total</TableHead>
                       <TableHead className="text-white">Status</TableHead>
@@ -287,6 +292,11 @@ export default function OrdersPage() {
                             {order.customerName}
                           </TableCell>
                           <TableCell className="text-zinc-400">{order.phone}</TableCell>
+                          <TableCell>
+                            <Badge className="bg-zinc-800 text-zinc-300">
+                              {getOrderType(order.address)}
+                            </Badge>
+                          </TableCell>
                           <TableCell className="text-zinc-400">
                             {order.items.length} item(s)
                           </TableCell>
@@ -354,6 +364,12 @@ export default function OrdersPage() {
                                           <p className="text-sm text-zinc-400">Phone</p>
                                           <p className="text-white font-medium">
                                             {selectedOrder.phone}
+                                          </p>
+                                        </div>
+                                        <div className="col-span-2">
+                                          <p className="text-sm text-zinc-400">Order Type</p>
+                                          <p className="text-white font-medium">
+                                            {getOrderType(selectedOrder.address)}
                                           </p>
                                         </div>
                                         <div className="col-span-2">
